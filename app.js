@@ -243,7 +243,7 @@ function evidenceProfile(k,partner){
  $('evcontext').addEventListener('change',draw);draw();
 }
 function missing(){root.innerHTML=crumb('Not found')+'<section class="panel"><h1>Sample or page not found</h1></section>';}
-function methods(){root.innerHTML=crumb('Methods')+'<section class="panel method"><h1>Methods</h1><p>For detailed methods, see the paper.</p></section>';}
+function methods(){root.innerHTML=crumb('Methods')+'<section class="panel method"><h1>Methods</h1><p>For detailed miniMVI methods, see the paper.</p></section>';}
 
 function route(){
  const raw=location.hash.slice(1), i=raw.indexOf('=');const page=i<0?raw:raw.slice(0,i);let ids=[];
