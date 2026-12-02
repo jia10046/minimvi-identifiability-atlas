@@ -1,0 +1,15 @@
+main{min-height:50vh}main>.hero:first-child{margin-top:24px}
+.atlas-count{font-weight:650;margin:.8rem 0}.source-card .source-cite{margin:0 0 .7rem}
+.source-card .btnrow{padding-top:.4rem}.eyebrow+ h2{margin-top:.35rem}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.gallery .panel{min-width:0;margin:0}.gallery .map{grid-column:1/-1}
+.gallery a{display:block}.gallery h2{margin-bottom:12px}
+.gallery .feature{width:auto;max-width:100%;max-height:610px;object-fit:contain}
+.gallery .map .feature{max-height:630px}.gallery .tbl{white-space:normal}
+.gallery details{border-top:1px solid var(--line);margin-top:16px}
+.crumb{overflow-wrap:anywhere}.hero h1{overflow-wrap:anywhere}.wrap .method{margin-top:22px}
+.result-meta{margin-top:10px;display:block;font-size:.875rem}
+.tabs[aria-label=Rankings]{margin-top:8px}.actions .btn{color:var(--teal);cursor:pointer}
+#sample-ranks .panel{min-width:0}#sample-ranks .tbl td:nth-child(2){white-space:normal}
+@media(max-width:760px){.gallery{grid-template-columns:1fr}.gallery .map{grid-column:auto}}
+@media(max-width:450px){.mast{height:auto;min-height:58px}.mast nav a{padding:5px 4px}.brand svg{width:25px}}
