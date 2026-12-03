@@ -104,8 +104,11 @@ function browse(page,a,t,...tail){
  table(['Cancer group','Samples','Median composite'],T.cancers.map(g=>[cancerRow(t,g,false).face,n(g.n),f(g.score)]))}</section>`:'<p></p>')+
  '<div id="rankbox"></div>';
  if(v!=='samples'&&tabs)return contextRanks(a,t,c,v,tabs,p1,p2);
- ranked(rows.map(z=>({...z,title:[z.id,z.study,z.cancer].join(' '),face:sampleLink(z.key,z.id)+
-  (z.study?' <small>'+pretty(z.study)+'</small>':'')+(!isCancer&&z.cancer?' <small> · '+pretty(z.cancer)+'</small>':'')})),
+ ranked(rows.map(z=>{
+  const annotation=a==='3CA'?(z.cancer||'Unannotated'):'';
+  return {...z,title:[z.id,z.study,annotation].join(' '),face:sampleLink(z.key,z.id)+
+   (z.study?' <small>'+pretty(z.study)+'</small>':'')+(!isCancer&&annotation?' <small> · '+pretty(annotation)+'</small>':'')};
+ }),
   'Sample rankings','Sample',false,tabs);
 }
 
@@ -173,9 +176,11 @@ function loadings(rows){
 function profile(key){
  if(!Object.hasOwn(P,key))return missing();
  const [a,t,id,study,cancer,score,gm,cond,minimum,cells,types,imgs,abs]=P[key];
+ const annotation=a==='3CA'&&!cancer?' · Unannotated':'';
+ const contextLink=(v,text,...ids)=>a==='3CA'&&!cancer?text:link(scopeTab(a,t,cancer,v,...ids),text);
  const stats=[['score',score],['gm',gm],['cond',cond],['minimum',minimum]];
  root.innerHTML=crumb(atlasLink(a),tissueLink(a,t),...(cancer?[link(routeTo('group',a,t,cancer),pretty(cancer))]:[]),esc(id))+
- hero(esc(a)+' · '+pretty(t),esc(id),n(cells)+' cells · '+n(types)+' cell types')+
+ hero(esc(a)+' · '+pretty(t),esc(id),n(cells)+' cells · '+n(types)+' cell types'+annotation)+
  `<div class="stats">${stats.map(([label,val])=>`<div class="stat"><strong>${f(val,label==='score'?3:2)}</strong><small>${symbol(label)}</small></div>`).join('')}</div>
  <div class="gallery"><section class="panel map"><h2>Cell-type map</h2>${picture(imgs[0],id+' t-SNE')}</section>
  <section class="panel"><h2>Pairwise separation</h2>${picture(imgs[1],id+' Hellinger distance heatmap')}</section>
@@ -186,10 +191,10 @@ function profile(key){
   const [ts,ps]=rec;
   target.innerHTML=`<section class="panel"><h2>Cell-type ranks</h2>${
    table(['Rank','Cell type',typeMetric,'Cells'],ts.map(([id,count,score,r])=>
-    [r,link(scopeTab(a,t,cancer,'types',id),pretty(names[id])),f(score),n(count)]))}</section>
+    [r,contextLink('types',pretty(names[id]),id),f(score),n(count)]))}</section>
   <section class="panel"><h2>Cell-pair ranks</h2>${
    table(['Rank','Pair','H'],ps.map(([i,j,h,r])=>
-    [r,link(scopeTab(a,t,cancer,'pairs',i,j),pretty(names[i])+' × '+pretty(names[j])),f(h)]))}</section>`;
+    [r,contextLink('pairs',pretty(names[i])+' × '+pretty(names[j]),i,j),f(h)]))}</section>`;
  });
 }
 
