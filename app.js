@@ -47,16 +47,81 @@ function withRanks(a,t,c,target,show){
   .catch(e=>{if($(target)===original)original.textContent='Rank data could not be loaded.';console.error(e);});
 }
 
+const homeLevels=[
+ {title:'Global identifiability',question:'How stable is cell-type identification within a sample?',
+  figure:['overall.png',1553,725,'Two cell maps with a comparison of global identifiability metrics.']},
+ {title:'Weak-direction composition',question:'Which cell types contribute most to the weakest direction?',
+  figure:['Combined.png',1639,736,'Singular-value spectrum and absolute loadings alongside a cell map.']},
+ {title:'Pairwise identifiability',question:'Which cell-type pairs are hardest to distinguish?',
+  figure:['Pairwise.png',1132,499,'Lower-triangular heatmap of pairwise separation alongside a cell map.']},
+ {title:'Type-specific identifiability',question:'How much unique information does each cell type contribute?',
+  figure:['Single-type.png',1599,638,'Bar chart of type-specific identifiability scores alongside a cell map.']},
+];
+function homeFigure(file,w,h,alt,eager=false){
+ const src='./assets/home/'+file;
+ return `<figure class="home-figure"><a href="${src}" target="_blank" rel="noopener" aria-label="${esc(alt)} Open full-size image."><img src="${src}" width="${w}" height="${h}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async"></a></figure>`;
+}
+function setupHomeLevels(){
+ const tabs=homeLevels.map((_,i)=>$('home-tab-'+i)), panels=homeLevels.map((_,i)=>$('home-panel-'+i));
+ function select(index,focus=false){
+  tabs.forEach((tab,i)=>{
+   const active=i===index;
+   tab.setAttribute('aria-selected',String(active));
+   tab.tabIndex=active?0:-1;
+   panels[i].hidden=!active;
+  });
+  if(focus)tabs[index].focus();
+ }
+ tabs.forEach((tab,i)=>{
+  tab.addEventListener('click',()=>select(i));
+  tab.addEventListener('keydown',e=>{
+   const last=tabs.length-1;
+   const next={ArrowLeft:i===0?last:i-1,ArrowRight:i===last?0:i+1,Home:0,End:last}[e.key];
+   if(next===undefined)return;
+   e.preventDefault();select(next,true);
+  });
+ });
+}
 function home(){
- root.innerHTML=hero('HUMAN TISSUE AND CANCER ATLASES',siteTitle,
- 'Explore how well cell types can be distinguished across human tissue and cancer samples.')+
- `<div class="source-grid cards">
+ root.innerHTML=`<section class="hero home-hero"><div><p class="eyebrow">Human tissue and cancer atlases</p>
+ <h1>${siteTitle}</h1>
+ <p class="home-lead">Explore which cell types are difficult to distinguish across human tissue and cancer samples.</p>
+ <div class="home-actions"><a class="btn home-primary" href="#atlas=HTA">Browse tissues</a>
+ <a class="btn" href="#cancers=3CA">Browse cancer groups</a><a class="btn" href="#evidence">Search cell types</a></div></div></section>
+
+ <section class="panel home-section" aria-labelledby="coverage-title">
+ <h2 id="coverage-title">Atlas coverage</h2>
+ <p>Browse cell-type identifiability across <strong>${n(C.HTA.n)} samples</strong> in the Human Tissue Atlas and <strong>${n(C['3CA'].n)} samples</strong> in the Curated Cancer Cell Atlas.</p>
+ ${homeFigure('database.png',2325,634,'Coverage of the Human Tissue Atlas and the Curated Cancer Cell Atlas, with representative tissues and biological metadata.',true)}
+ </section>
+
+ <section class="panel home-section" aria-labelledby="home-levels-title">
+ <h2 id="home-levels-title">Explore identifiability</h2>
+ <div class="home-level-tabs" role="tablist" aria-label="Levels of identifiability">
+ ${homeLevels.map(({title},i)=>`<button type="button" role="tab" id="home-tab-${i}" aria-selected="${i===0}" aria-controls="home-panel-${i}" tabindex="${i===0?0:-1}">${title}</button>`).join('')}
+ </div>
+ ${homeLevels.map(({question,figure},i)=>`<div id="home-panel-${i}" role="tabpanel" aria-labelledby="home-tab-${i}"${i===0?'':' hidden'}>
+ <p class="home-question">${question}</p>${homeFigure(...figure)}</div>`).join('')}
+ </section>
+
+ <section class="panel home-section" aria-labelledby="home-method-title">
+ <h2 id="home-method-title">How identifiability is measured</h2>
+ <p>The framework uses cell-type expression profiles to assess identifiability at four complementary levels, from overall sample stability to the distinctiveness of individual cell types.</p>
+ ${homeFigure('method.png',2123,840,'Four methods for measuring global, weak-direction, pairwise, and type-specific identifiability.')}
+ <p class="note home-notation">The schematic defines squared Hellinger distance and squared loadings; sample pages display <i>H</i> and absolute loadings |<i>v</i>|.</p>
+ </section>
+
+ <section class="home-section home-sources" aria-labelledby="home-source-title">
+ <h2 id="home-source-title">Data sources</h2>
+ <div class="source-grid">
  <article class="panel source-card"><p class="eyebrow">HTA</p><h2>Human Tissue Atlas</h2>
  <p class="source-cite"><a href="https://doi.org/10.1038/s41586-024-08411-y" target="_blank" rel="noopener">A cell atlas foundation model for scalable search of similar human cells</a><br>Heimberg et al. · <i>Nature</i> (2025)</p>
- <p class="atlas-count">${n(C.HTA.n)} samples analyzed</p><div class="btnrow"><a class="btn" href="#atlas=HTA">Browse HTA</a></div></article>
+ <div class="btnrow"><a class="btn" href="#atlas=HTA">Browse HTA</a></div></article>
  <article class="panel source-card"><p class="eyebrow">3CA</p><h2>Curated Cancer Cell Atlas</h2>
  <p class="source-cite"><a href="https://doi.org/10.1038/s43018-025-00957-8" target="_blank" rel="noopener">The Curated Cancer Cell Atlas provides a comprehensive characterization of tumors at single-cell resolution</a><br>Tyler et al. · <i>Nature Cancer</i> (2025)</p>
- <p class="atlas-count">${n(C['3CA'].n)} samples analyzed</p><div class="btnrow"><a class="btn" href="#atlas=3CA">Browse 3CA</a></div></article></div>`;
+ <div class="btnrow"><a class="btn" href="#atlas=3CA">Browse 3CA</a></div></article>
+ </div></section>`;
+ setupHomeLevels();
 }
 
 function ranked(rows,heading,first,isGroup,tabs=''){
